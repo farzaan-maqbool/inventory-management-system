@@ -1,189 +1,452 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>Inventory Dashboard</title>
 
-    <style>
-        body {
-            font-family: Arial;
-            background: #f4f6f8;
-            margin: 0;
-        }
+    <meta charset="UTF-8">
 
-        header {
-            background: #2c3e50;
-            color: white;
-            padding: 15px;
-            text-align: center;
-            font-size: 22px;
-        }
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        .container {
-            padding: 20px;
-        }
+    <title>Inventory Management System</title>
 
-        .card {
-            background: white;
-            padding: 20px;
-            margin-bottom: 20px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-
-        h2 {
-            margin-bottom: 10px;
-        }
-
-        input {
-            padding: 10px;
-            margin: 5px;
-            border-radius: 5px;
-            border: 1px solid #ccc;
-        }
-
-        button {
-            padding: 10px 15px;
-            border: none;
-            border-radius: 5px;
-            background: #3498db;
-            color: white;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #2980b9;
-        }
-
-        ul {
-            list-style: none;
-            padding: 0;
-        }
-
-        li {
-            background: #ecf0f1;
-            margin: 5px 0;
-            padding: 10px;
-            border-radius: 5px;
-        }
-
-        .row {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        .col {
-            flex: 1;
-            min-width: 300px;
-        }
-        .addpr{
-            margin-left:45px;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 
 </head>
 
 <body>
 
-<header>
-    📦 Inventory Management Dashboard
-</header>
+    <!-- ================= HEADER ================= -->
 
-<div class="container">
+    <header>
 
-    <div class="row">
+        <div class="header-content">
 
-        <!-- ADD PRODUCT -->
-        <div class="card col">
+            <h1>📦 Inventory Management</h1>
+
+            <p>Simple inventory and sales dashboard</p>
+
+        </div>
+
+    </header>
+
+
+    <main>
+
+
+        <!-- ================= MESSAGE ================= -->
+
+        <div id="message" class="message"></div>
+
+
+        <!-- ================= STATISTICS ================= -->
+
+        <section class="stats">
+
+            <div class="stat-card">
+
+                <span class="stat-icon">📦</span>
+
+                <div>
+                    <p>Total Products</p>
+                    <h2 id="totalProducts">0</h2>
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span class="stat-icon">📊</span>
+
+                <div>
+                    <p>Total Stock</p>
+                    <h2 id="totalStock">0</h2>
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span class="stat-icon">⚠️</span>
+
+                <div>
+                    <p>Low Stock</p>
+                    <h2 id="lowStockCount">0</h2>
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span class="stat-icon">👥</span>
+
+                <div>
+                    <p>Customers</p>
+                    <h2 id="customerCount">0</h2>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= ADD PRODUCT ================= -->
+
+        <section class="card">
+
             <h2>Add Product</h2>
 
-            <input id="name" placeholder="Product Name"><br>
-            <input id="qty" placeholder="Quantity"><br>
-            <input id="price" placeholder="Price"><br>
+            <div class="form-group">
 
-            <button onclick="addProduct()" class="addpr">Add Product</button>
+                <label>Product Name</label>
+
+                <input
+                    type="text"
+                    id="name"
+                    placeholder="Enter product name"
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>Quantity</label>
+
+                <input
+                    type="number"
+                    id="qty"
+                    placeholder="Enter quantity"
+                    min="0"
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>Price</label>
+
+                <input
+                    type="number"
+                    id="price"
+                    placeholder="Enter price"
+                    min="0"
+                    step="0.01"
+                >
+
+            </div>
+
+
+            <button onclick="addProduct()">
+                Add Product
+            </button>
+
+        </section>
+
+
+        <!-- ================= PRODUCTS ================= -->
+
+        <section class="card">
+
+            <div class="section-header">
+
+                <h2>Products</h2>
+
+                <input
+                    type="text"
+                    id="search"
+                    placeholder="🔍 Search products..."
+                    onkeyup="searchProducts()"
+                >
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Product</th>
+
+                            <th>Quantity</th>
+
+                            <th>Price</th>
+
+                            <th>Status</th>
+
+                            <th>Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="productTable">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= LOW STOCK ================= -->
+
+        <section class="card">
+
+            <div class="section-header">
+
+                <h2>⚠️ Low Stock Products</h2>
+
+                <button onclick="loadLowStock()">
+                    Refresh
+                </button>
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Product</th>
+
+                            <th>Quantity</th>
+
+                            <th>Price</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="lowStockTable">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= CUSTOMERS ================= -->
+
+        <section class="card">
+
+            <div class="section-header">
+
+                <h2>👥 Customers</h2>
+
+                <button onclick="loadCustomers()">
+                    Refresh
+                </button>
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Name</th>
+
+                            <th>Email</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="customerTable">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= TOP PRODUCTS ================= -->
+
+        <section class="card">
+
+            <div class="section-header">
+
+                <h2>📊 Top Selling Products</h2>
+
+                <button onclick="loadTopProducts()">
+                    Refresh
+                </button>
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Product</th>
+
+                            <th>Total Sold</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="topProductsTable">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+    <footer>
+
+        Inventory Management System
+
+    </footer>
+
+
+    <!-- SELL MODAL -->
+
+    <div id="sellModal" class="modal">
+
+        <div class="modal-content">
+
+            <h2>Sell Product</h2>
+
+            <p id="sellProductName"></p>
+
+
+            <label>Quantity to sell</label>
+
+            <input
+                type="number"
+                id="sellQuantity"
+                min="1"
+                placeholder="Enter quantity"
+            >
+
+
+            <div class="modal-buttons">
+
+                <button onclick="recordSale()">
+                    Record Sale
+                </button>
+
+                <button
+                    class="cancel-button"
+                    onclick="closeSellModal()"
+                >
+                    Cancel
+                </button>
+
+            </div>
+
         </div>
 
-        <!-- ACTIONS -->
-        <div class="card col">
-            <h2>Actions</h2>
+    </div>
 
-            <button onclick="getProducts()">Load Products</button>
-            <button onclick="topProducts()">Top Products</button>
-            <button onclick="lowStock()">Low Stock</button>
+
+    <!-- EDIT MODAL -->
+
+    <div id="editModal" class="modal">
+
+        <div class="modal-content">
+
+            <h2>Edit Product</h2>
+
+            <input type="hidden" id="editId">
+
+
+            <label>Product Name</label>
+
+            <input
+                type="text"
+                id="editName"
+            >
+
+
+            <label>Quantity</label>
+
+            <input
+                type="number"
+                id="editQuantity"
+                min="0"
+            >
+
+
+            <label>Price</label>
+
+            <input
+                type="number"
+                id="editPrice"
+                min="0"
+                step="0.01"
+            >
+
+
+            <div class="modal-buttons">
+
+                <button onclick="updateProduct()">
+                    Save Changes
+                </button>
+
+                <button
+                    class="cancel-button"
+                    onclick="closeEditModal()"
+                >
+                    Cancel
+                </button>
+
+            </div>
+
         </div>
 
     </div>
 
-    <!-- PRODUCTS -->
-    <div class="card">
-        <h2>Products</h2>
-        <ul id="list"></ul>
-    </div>
 
-    <!-- TOP PRODUCTS -->
-    <div class="card">
-        <h2>Top Selling Products</h2>
-        <ul id="top"></ul>
-    </div>
-
-</div>
-
-<script>
-
-function addProduct() {
-    fetch("http://localhost:5000/add", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-            name: name.value,
-            quantity: qty.value,
-            price: price.value
-        })
-    })
-    .then(res => res.text())
-    .then(data => alert(data));
-}
-
-function getProducts() {
-    fetch("http://localhost:5000/products")
-    .then(res => res.json())
-    .then(data => {
-        let list = document.getElementById("list");
-        list.innerHTML = "";
-
-        data.forEach(p => {
-            let li = document.createElement("li");
-            li.innerHTML = `<b>${p.name}</b> - Qty: ${p.quantity} | ₹${p.price}`;
-            list.appendChild(li);
-        });
-    });
-}
-
-function topProducts() {
-    fetch("http://localhost:5000/top-products")
-    .then(res => res.json())
-    .then(data => {
-        let top = document.getElementById("top");
-        top.innerHTML = "";
-
-        data.forEach(p => {
-            let li = document.createElement("li");
-            li.innerHTML = `Product ID: ${p.product_id} | Sold: ${p.total}`;
-            top.appendChild(li);
-        });
-    });
-}
-
-function lowStock() {
-    fetch("http://localhost:5000/low-stock")
-    .then(res => res.json())
-    .then(data => {
-        alert("⚠ Low Stock Items: " + data.length);
-    });
-}
-
-</script>
+    <script src="script.js"></script>
 
 </body>
+
 </html>
